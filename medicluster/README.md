@@ -1,228 +1,357 @@
-# MediCluster — AI Patient Risk Stratification
+# 🏥 MediCluster — AI Clinical Decision Support & Patient Risk Stratification Platform
 
-> **AI-powered patient risk stratification using unsupervised clustering**  
-> CtrlAltElite · M S Engineering College · Hackathon 2024
+<div align="center">
 
-![Demo Screenshot Placeholder](docs/screenshot.png)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![React](https://img.shields.io/badge/React-18.2-61DAFB?logo=react&logoColor=black)](https://reactjs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-18+-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-3.0-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![Vite](https://img.shields.io/badge/Vite-5.1-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.2-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![Ollama](https://img.shields.io/badge/Ollama-LLM%20Copilot-black?logo=ollama&logoColor=white)](https://ollama.com/)
+
+**An end-to-end, multi-modal clinical decision support system combining unsupervised risk clustering, DenseNet-121 chest pathology vision, LSTM/Prophet vital forecasting, NLP clinical notes analysis, SHAP explainability, and ARIA emergency ambulance dispatch.**
+
+[Overview](#-overview) •
+[Key Features](#-comprehensive-features) •
+[Architecture](#-system-architecture) •
+[Quick Start](#-quick-start) •
+[API Reference](#-api-reference) •
+[Project Structure](#-project-structure)
+
+<br/>
+
+![MediCluster Banner](image.png)
+
+</div>
 
 ---
 
-## Overview
+## 🌟 Overview
 
-MediCluster is a full-stack web application that automatically identifies at-risk patient populations from raw health data — **without labels**. Upload a CSV of patient vitals, choose a clustering algorithm, and instantly visualise risk tiers across your patient cohort.
+Modern healthcare systems face severe triage bottlenecks, unstructured medical notes, imaging backlogs, and delayed emergency response. **MediCluster** bridges these gaps by providing clinicians and emergency responders with an intelligent, multi-tier clinical intelligence platform:
 
-**Key features:**
-- 4 clustering algorithms: K-Means, DBSCAN, Hierarchical, GMM
-- Interactive PCA scatter plot with risk-tier colour coding
-- Silhouette, Davies-Bouldin, and Calinski-Harabasz quality metrics
-- D3-powered dendrogram with cut-height slider
-- Sortable, filterable patient table with CSV export
-- Side-by-side algorithm comparison mode
-- Bundled 100-patient sample dataset (no external APIs required)
-- Full Docker Compose deployment
+1. **Unsupervised Patient Risk Stratification**: Automatically groups patient cohorts into 4 risk tiers (**Low**, **Moderate**, **High**, **Critical**) from raw physiological vitals without requiring pre-labeled training data.
+2. **Explainable AI (XAI)**: Demystifies machine learning predictions with SHAP (SHapley Additive exPlanations) values and ANOVA / Mutual Information feature ranking so clinicians understand *why* a patient is marked at-risk.
+3. **Deep Learning Medical Imaging**: Classifies 15+ pathologies from chest X-rays using DenseNet-121 (TorchXRayVision) with Grad-CAM visual heatmaps.
+4. **Physiological Forecasting & Early Warning**: Detects clinical deterioration hours in advance using LSTM neural networks, Facebook Prophet, and MEWS/NEWS2 scoring.
+5. **Clinical Notes NLP**: Parses unstructured doctor notes to extract symptoms, ICD-10 diagnostic codes, and medication interaction safety warnings.
+6. **ARIA Emergency Ambulance Dispatch**: Coordinates emergency dispatch in the "golden hour" with real-time GPS fleet tracking, OSRM routing, hospital bed capacity awareness, and mass-casualty (MCI) triage boards.
+7. **RAG Clinical Copilot**: Natural-language conversational Q&A over patient cohorts powered by local or cloud LLMs (Ollama, Nemotron, Gemma, Qwen, DeepSeek).
 
 ---
 
-## Architecture
+## 🚀 Comprehensive Features
+
+### 1. 🔬 Unsupervised Risk Stratification & Clustering
+- **4 Clustering Algorithms**:
+  - **K-Means**: Fast centroid partitioning with customizable cluster counts ($k$).
+  - **DBSCAN**: Density-based spatial clustering capable of discovering arbitrary cluster shapes and isolating outliers.
+  - **Hierarchical (Agglomerative)**: Ward/average linkage with interactive D3-rendered dendrograms and dynamic cut-height slicing.
+  - **Gaussian Mixture Models (GMM)**: Soft probabilistic cluster assignments and covariance estimation.
+- **Dimensionality Reduction & Visualization**:
+  - **PCA**: Real-time principal component projection onto interactive 2D scatter plots color-coded by risk tier.
+  - **UMAP & t-SNE**: Non-linear manifold projections for complex high-dimensional patient distributions.
+- **Cluster Quality Metrics**: Real-time computation of **Silhouette Score**, **Davies-Bouldin Index**, and **Calinski-Harabasz Index**.
+- **Automated Risk Labeling**: Converts mathematical clusters into standardized clinical risk tiers (**Low**, **Moderate**, **High**, **Critical**) based on physiological biomarker deviations.
+
+### 2. 🧠 Explainable AI & AutoML
+- **SHAP Feature Attribution**: Generates local and global feature importance scores showing exactly how biomarkers (e.g., blood pressure, glucose, SpO2) shift risk scores.
+- **AutoML Optimal-K Selector**: Automated Elbow Method and Silhouette sweeps to identify the mathematically optimal cluster count.
+- **Discriminative Feature Ranking**: Ranks patient vitals by discriminative power using ANOVA F-statistic and Mutual Information (MI).
+- **Isolation Forest Anomaly Detection**: Uncovers clinically anomalous or outlier patients who deviate sharply from the general population.
+- **Supervised Baseline Classifier**: Rapid baseline model training (Random Forest, Logistic Regression, XGBoost) for labeled datasets with confusion matrices and ROC-AUC curves.
+
+### 3. 🩻 Medical Imaging AI & Pathology Vision
+- **TorchXRayVision DenseNet-121**: Pretrained deep convolutional neural network for detecting 15+ chest pathologies:
+  - *Pneumothorax, Atelectasis, Cardiomegaly, Infiltration, Consolidation, Effusion, Pneumonia, Edema, Nodule, Mass, Hernia*, and more.
+- **PyTorch Grad-CAM Heatmaps**: Computes activation gradient heatmaps overlaid onto radiographs to highlight exact anatomical areas driving model predictions.
+- **DICOM & Standard Formats**: Native support for hospital DICOM (.dcm) files, JPEG, and PNG.
+- **Multimodal LLM Second Opinion**: Integration with multimodal vision models (Gemma-3/4, Qwen-VL, LLaVA, Pixtral) for natural language radiological reporting.
+
+### 4. 📈 Vital Signs Forecasting & Early Deterioration Warning
+- **LSTM Deep Forecasting**: Multi-step recurrent vital prediction for SpO2, heart rate, blood pressure, and respiratory rate.
+- **Facebook Prophet Decomposition**: Trend, seasonality, and anomaly boundary forecasting for patient vital histories.
+- **Clinical Early Warning Scores**:
+  - **MEWS** (Modified Early Warning Score)
+  - **NEWS2** (National Early Warning Score 2)
+  - Automatic escalation alerts for patients nearing septic or hemodynamic collapse.
+
+### 5. 📝 Clinical NLP & Prescription Intelligence
+- **Clinical Notes Analyzer**: Extracts clinical entities, diagnoses, and medical trajectories from unstructured EHR clinical notes.
+- **ICD-10 Mapping**: Automatically maps documented conditions to standardized billing and diagnostic ICD-10 codes.
+- **Symptom & Triage Extractor**: Flags emergency keywords (e.g., chest pain, shortness of breath, sudden numbness) for immediate triage escalation.
+- **Drug-Drug Interaction Checker**: Evaluates co-prescribed medications against a comprehensive clinical interaction database, warning of adverse reactions.
+- **Prescription to Reminders**: Converts unstructured doctor orders into automated, scheduled medication reminders with SMS/push-ready adherence alerts.
+
+### 6. 🚑 ARIA Emergency Dispatch & MCI Triage
+- **Real-Time Ambulance Fleet Tracking**: Live GPS telemetry of available, en-route, and on-scene emergency units.
+- **OSRM Intelligent Routing**: Road-network travel time estimation considering traffic and urgent priority.
+- **Hospital Bed Capacity Awareness**: Dynamically balances patient routing based on emergency department (ED) and ICU bed availability.
+- **Mass Casualty Incident (MCI) Board**:
+  - START triage color-tagging (**Green / Minor**, **Yellow / Delayed**, **Red / Immediate**, **Black / Expectant**).
+  - Voice-to-triage transcription powered by LLMs for field EMTs.
+
+### 7. 🤖 RAG Clinical Assistant & Copilot
+- **Vector Search RAG**: FAISS-indexed vector store with TF-IDF fallback for natural language querying over patient cohorts.
+- **Private Local LLM Execution**: Out-of-the-box support for **Ollama** (Nemotron, Gemma, Mistral, Qwen, DeepSeek) for complete patient data privacy, with optional cloud fallback.
+- **Clinical Cohort Summarization**: Instant plain-English narrative summaries of patient clusters and treatment recommendations.
+
+---
+
+## 🏛️ System Architecture
+
+MediCluster operates on a decoupled microservices architecture designed for resilience, modularity, and high throughput:
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                        Browser (React)                          │
-│   HomePage  ─►  DashboardPage  ─►  ResultsPage                 │
-│   Recharts ScatterChart · D3 Dendrogram · Tailwind CSS          │
-└─────────────────────┬───────────────────────────────────────────┘
-                      │ REST (Axios)  port 5000
-                      ▼
-┌─────────────────────────────────────────────────────────────────┐
-│              Node.js + Express  (API Gateway)                   │
-│   POST /api/data/upload   ─►  MongoDB (Dataset)                 │
-│   POST /api/cluster       ─►  Python ML Engine                  │
-│   GET  /api/cluster/:id   ─►  MongoDB (ClusterResult)           │
-└───────────────┬─────────────────────────┬───────────────────────┘
-                │                         │
-         port 27017                  port 8000
-                ▼                         ▼
-┌───────────────────┐     ┌───────────────────────────────────────┐
-│  MongoDB 6        │     │     Python 3.10 + Flask               │
-│  Dataset          │     │   /cluster  ─►  preprocess ─►          │
-│  ClusterResult    │     │              ─►  algorithm ─►          │
-└───────────────────┘     │              ─►  metrics   ─►          │
-                          │              ─►  risk_labeler          │
-                          └───────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│                             PRESENTATION LAYER (Browser)                         │
+│   React 18 (Vite) + Tailwind CSS + Recharts + D3.js + Leaflet Maps               │
+│   • Dashboard Page        • Clinical AI Copilot     • Medical Imaging AI         │
+│   • Algorithm Selector    • Population Risk Board   • ARIA Ambulance Dispatch    │
+└────────────────────────────────────────┬─────────────────────────────────────────┘
+                                         │ REST (JSON / Multipart)  Port 3000 -> 5000
+                                         ▼
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│                           API GATEWAY & BUSINESS LOGIC                           │
+│                          Node.js + Express.js (Port 5000)                        │
+│   • Authentication & RBAC                    • Patient & Dataset Management      │
+│   • Multi-Model LLM Orchestration (Ollama)   • Dispatch & Triage Controllers     │
+│   • Graceful Degradation (In-Memory Fallback)• File Uploads & GridFS Storage     │
+└───────────────────────┬─────────────────────────────────┬────────────────────────┘
+                        │                                 │
+                 Port 27017                               │ Port 8080 (REST)
+                        ▼                                 ▼
+         ┌──────────────────────────────┐  ┌───────────────────────────────────────┐
+         │       DATABASE LAYER         │  │           PYTHON ML ENGINE            │
+         │          MongoDB 6           │  │          Flask 3.0 (Port 8080)        │
+         │   • Datasets                 │  │  • Scikit-Learn: K-Means, GMM, DBSCAN │
+         │   • ClusterResults           │  │  • PyTorch: DenseNet-121, Grad-CAM    │
+         │   • Ambulances & Hospitals   │  │  • LSTM & Prophet: Vital Forecasting  │
+         │   • Patient Records          │  │  • SHAP & Isolation Forest            │
+         └──────────────────────────────┘  │  • SpaCy & BioBERT Clinical NLP       │
+                                           │  • FAISS Vector Store RAG             │
+                                           └───────────────────────────────────────┘
 ```
 
 ---
 
-## Quick Start — Docker Compose
+## 📁 Project Structure
+
+```
+medicluster/
+├── frontend/                   # React 18 + Vite frontend application
+│   ├── src/
+│   │   ├── components/         # Reusable UI components (Dendrogram, ScatterPlot, etc.)
+│   │   ├── pages/              # Main routes (Dashboard, Imaging, Dispatch, Copilot)
+│   │   ├── api/                # Axios API client bindings
+│   │   └── data/               # Bundled sample patient cohort (100 patients)
+│   ├── vite.config.js          # Vite configuration with backend proxy
+│   └── package.json
+│
+├── backend/                    # Node.js + Express API gateway
+│   ├── routes/                 # Express route handlers (/cluster, /ai, /dispatch, etc.)
+│   ├── models/                 # Mongoose schemas (Dataset, ClusterResult, Ambulance)
+│   ├── utils/                  # Row serializers, Ollama LLM provider client
+│   ├── server.js               # Entry point with zero-config DB fallback
+│   └── package.json
+│
+├── ml-engine/                  # Python Flask Machine Learning microservice
+│   ├── clustering/             # K-Means, DBSCAN, Hierarchical, GMM implementations
+│   ├── preprocessing/          # Imputation, RobustScaler, PCA pipelines
+│   ├── explainability/         # SHAP value calculators & feature importance
+│   ├── imaging/                # TorchXRayVision DenseNet-121 & Grad-CAM visualizer
+│   ├── forecasting/            # LSTM & Prophet time-series vitals models + MEWS
+│   ├── nlp/                    # Clinical notes analyzer, symptom extractor, ICD-10
+│   ├── chatbot/                # FAISS vector store and RAG pipeline
+│   ├── anomaly/                # Isolation Forest outlier detection
+│   ├── risk/                   # Advanced longitudinal risk profiler & timeline
+│   ├── app.py                  # Flask REST API server (Port 8080)
+│   └── requirements.txt
+│
+├── sample_chest_xrays/         # Sample radiographs for imaging tests
+├── sample_patients.csv         # 100-patient sample vitals CSV
+└── docker-compose.yml          # Multi-container orchestration
+```
+
+---
+
+## ⚡ Quick Start
+
+You can run MediCluster either via **Docker Compose** or directly on your local system.
+
+### Option A: Docker Compose (Recommended for Production)
 
 ```bash
-# 1. Clone / download the project
+# 1. Navigate to the medicluster directory
 cd medicluster
 
-# 2. Start all services
+# 2. Build and launch all services
 docker compose up --build
 
-# 3. Open browser
-open http://localhost:3000
+# 3. Open your browser
+# Frontend: http://localhost:3000
+# Backend API: http://localhost:5000
+# ML Engine: http://localhost:8080
 ```
 
 ---
 
-## Quick Start — Manual
+### Option B: Local Development (Without Docker)
 
-### 1. Python ML Engine
+#### Prerequisites
+- **Node.js**: v18+ (tested on Node v20/v24)
+- **Python**: v3.10+ (tested on Python 3.10 - 3.14)
+- **MongoDB** *(Optional)*: If MongoDB is not running, MediCluster automatically switches to **zero-config in-memory mode** using the bundled 100-patient sample dataset.
 
+#### 1. Start the Python ML Engine
 ```bash
 cd ml-engine
-python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
+
+# Create & activate virtual environment (optional)
+python -m venv venv
+# Windows:
+.\venv\Scripts\activate
+# Linux/macOS:
+source venv/bin/activate
+
+# Install dependencies
 pip install -r requirements.txt
-python app.py          # runs on port 8000
+# Or core ML packages:
+pip install flask flask-cors pandas scikit-learn numpy scipy
+
+# Launch ML Engine (runs on port 8080)
+python app.py
 ```
 
-### 2. Node.js Backend
-
+#### 2. Start the Node.js Backend API
 ```bash
 cd backend
+
+# Install dependencies
 npm install
-# Edit .env: set MONGO_URI, ML_ENGINE_URL, and OLLAMA_URL/OLLAMA_API_KEY (see below)
-npm run dev            # runs on port 5000
+
+# Setup environment
+cp .env.example .env
+
+# Launch backend (runs on port 5000)
+npm run dev
+# or
+node server.js
 ```
 
-#### LLM provider — Ollama (primary)
-
-All LLM features (cluster insights, medication-plan extraction, vision analysis,
-clinical explanation, ARIA dispatch, voice-to-triage, chatbot) now use **Ollama**
-instead of Anthropic. Configure via `backend/.env`:
-
-```env
-# Local daemon:
-OLLAMA_URL=http://localhost:11434
-OLLAMA_API_KEY=                         # leave blank for unauthenticated local daemon
-
-# OR Ollama Cloud:
-OLLAMA_URL=https://ollama.com
-OLLAMA_API_KEY=ollama_…
-
-# Optional pinning (auto-detected from /api/tags when blank):
-OLLAMA_MODEL=nemotron-mini              # default text model
-OLLAMA_VISION_MODEL=minimax-m3:cloud    # default vision model
-
-# Reorder priority, e.g. "minimax,gemma,qwen" puts those families first:
-OLLAMA_PREFERRED_FAMILIES=
-```
-
-If `OLLAMA_API_KEY` is set it's sent as `Authorization: Bearer <key>` on every
-request. For Ollama Cloud this is required; for a local daemon it's optional
-unless you've put an auth proxy in front of `OLLAMA_URL`. NVIDIA NIM remains a
-secondary fallback (set `NVIDIA_API_KEY` if you want it).
-
-#### Supported vision models
-
-`looksLikeVisionModel()` auto-classifies the following families as
-multimodal — pin any of them with `OLLAMA_VISION_MODEL` or set
-`OLLAMA_PREFERRED_FAMILIES` to control ordering:
-
-| Family       | Example picks                                  |
-|--------------|------------------------------------------------|
-| minimax      | `minimax-m3:cloud`, `minimax-m2.7:cloud`        |
-| Gemma 3+ / 4 | `gemma4:31b-cloud`, `gemma3:27b`                |
-| Qwen-VL      | `qwen3-vl:8b`, `qwen2.5-vl:32b`, `qwen3.5:cloud` |
-| Kimi-VL      | `kimi-vl`, `kimi-k3:cloud`, `kimi-k2.6:cloud`   |
-| Llama Vision | `llama3.2-vision`                                |
-| LLaVA        | `llava:13b`, `llava-llama3`                      |
-| Mistral      | `mistral-large-3:675b-cloud`, `pixtral:12b`      |
-| GLM          | `glm-5.1:cloud`, `glm-5.2:cloud`, `glm-4v`       |
-| DeepSeek     | `deepseek-v4-flash:cloud`                        |
-| Nemotron     | `nemotron-3-vl`, `nemotron-3-super:cloud`        |
-| InternVL     | `internvl2:8b`, `internvl2:26b`                  |
-| Molmo        | `molmo:7b`                                       |
-
-Anything tagged `:cloud` from a known multimodal family (above) is treated as
-vision-capable. Pure text-only models (`*-embed-text`, `*-index-advisor`,
-ad-hoc community finetunes like `laravel12-php84-boost`) are explicitly
-excluded even if they share a family name.
-
-### 3. React Frontend
-
+#### 3. Start the React Frontend
 ```bash
 cd frontend
+
+# Install dependencies
 npm install
-npm run dev            # runs on port 3000
+
+# Launch Vite dev server (runs on port 3000)
+npm run dev
 ```
 
----
-
-## API Endpoints
-
-### Data Service (`/api/data`)
-
-| Method | Endpoint           | Description                              |
-|--------|--------------------|------------------------------------------|
-| POST   | `/api/data/upload` | Upload CSV, returns datasetId + preview  |
-| GET    | `/api/data/:id`    | Fetch a dataset by ID                    |
-| GET    | `/api/data`        | List all datasets                        |
-
-### Cluster Service (`/api/cluster`)
-
-| Method | Endpoint                        | Description                              |
-|--------|---------------------------------|------------------------------------------|
-| POST   | `/api/cluster`                  | Run clustering `{ datasetId, algorithm, params }` |
-| GET    | `/api/cluster/:id`              | Get a saved cluster result               |
-| GET    | `/api/cluster/history/:datasetId` | Get all runs for a dataset             |
-
-### ML Engine (internal, `port 8000`)
-
-| Method | Endpoint                  | Description                         |
-|--------|---------------------------|-------------------------------------|
-| GET    | `/health`                 | Health check                        |
-| POST   | `/cluster`                | Run clustering on raw patient data  |
-| POST   | `/preprocess-preview`     | Return preprocessing stats          |
+Visit **[http://localhost:3000](http://localhost:3000)** in your browser!
 
 ---
 
-## Sample Dataset
+## ⚙️ Configuration Reference
 
-Located at `frontend/src/data/sample_patients.json` — **100 synthetic patients** with 4 distinct risk profiles:
+Configure backend and ML engine settings via `backend/.env`:
 
-| Field           | Description                        |
-|-----------------|------------------------------------|
-| `patient_id`    | Unique identifier (P001–P100)      |
-| `age`           | Age in years                       |
-| `gender`        | M / F                              |
-| `bmi`           | Body Mass Index                    |
-| `systolic_bp`   | Systolic blood pressure (mmHg)     |
-| `diastolic_bp`  | Diastolic blood pressure (mmHg)    |
-| `glucose`       | Fasting blood glucose (mg/dL)      |
-| `hba1c`         | HbA1c percentage                   |
-| `cholesterol`   | Total cholesterol (mg/dL)          |
-| `hdl`           | HDL cholesterol (mg/dL)            |
-| `ldl`           | LDL cholesterol (mg/dL)            |
-| `triglycerides` | Triglycerides (mg/dL)              |
-| `heart_rate`    | Resting heart rate (bpm)           |
-| `spo2`          | Blood oxygen saturation (%)        |
-| `num_medications` | Number of current medications    |
-
-Risk tiers: **Low** (35), **Moderate** (30), **High** (22), **Critical** (13)
+| Variable | Default | Description |
+|---|---|---|
+| `PORT` | `5000` | Node.js Express server port |
+| `MONGO_URI` | `mongodb://localhost:27017/medicluster` | MongoDB connection string |
+| `ML_ENGINE_URL` | `http://localhost:8080` | URL of the Python Flask ML Engine |
+| `OLLAMA_URL` | `http://localhost:11434` | Ollama daemon or Ollama Cloud endpoint (`https://ollama.com`) |
+| `OLLAMA_API_KEY` | *empty* | API key for Ollama Cloud (leave blank for local daemon) |
+| `OLLAMA_MODEL` | `nemotron-mini` | Default text LLM for clinical explanations |
+| `OLLAMA_VISION_MODEL` | `minimax-m3:cloud` | Default multimodal vision model for X-rays |
 
 ---
 
-## Algorithms
+## 📡 Key API Endpoints
 
-### K-Means
-Partitions patients into K centroid-based clusters. Fast and interpretable. Best when clusters are roughly spherical and similar in size. Uses k-means++ initialisation for stable convergence.
+### 🩺 Clustering & Risk Analytics
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/cluster` | Run K-Means, DBSCAN, Hierarchical, or GMM clustering on patient cohort |
+| `POST` | `/api/cluster/optimal-k` | Auto-detect optimal cluster count via Elbow & Silhouette sweep |
+| `POST` | `/api/cluster/detect-anomalies` | Detect anomalous patients via Isolation Forest |
+| `POST` | `/api/cluster/explain` | Compute SHAP feature importance values |
+| `POST` | `/api/data/upload` | Upload CSV dataset of patient vitals |
 
-### DBSCAN
-Density-Based Spatial Clustering of Applications with Noise. Automatically detects arbitrary cluster shapes and flags sparse patients as noise (outliers). No need to specify K in advance.
+### 🩻 Medical Imaging AI
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/media/models` | List available pathology classification models |
+| `POST` | `/api/media/analyze/:fileId` | Predict 15+ pathologies from chest X-ray |
+| `POST` | `/api/media/gradcam/:fileId` | Generate visual Grad-CAM localization heatmap |
+| `POST` | `/api/media/ai-chat` | Interactive multimodal AI discussion on radiographic findings |
 
-### Hierarchical (Agglomerative)
-Builds a tree of nested merges from individual patients up to a single cluster. Ward linkage minimises within-cluster variance. The dendrogram lets you choose K post-hoc by adjusting the cut height.
+### 📝 Clinical NLP & Predictive Intelligence
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/ml/analyze-notes` | Extract clinical entities, ICD-10 codes, and trajectory |
+| `POST` | `/api/ml/extract-symptoms` | Parse emergency symptoms and triage recommendations |
+| `POST` | `/api/ml/forecast-vitals` | Predict future vital readings via LSTM / Prophet |
+| `POST` | `/api/ai/drug-interactions` | Check contraindications and drug-drug interactions |
+| `POST` | `/api/ml/ask` | RAG natural language Q&A over patient dataset |
 
-### GMM (Gaussian Mixture Model)
-Probabilistic soft-assignment clustering using the Expectation-Maximisation algorithm. Each patient receives a probability score for each cluster. Best for overlapping, elliptical clusters.
+### 🚑 ARIA Emergency Dispatch & Triage
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/dispatch/ambulances` | Get real-time status and coordinates of all ambulances |
+| `POST` | `/api/dispatch/emergency` | Submit 911/emergency incident and get optimal dispatch route |
+| `GET` | `/api/dispatch/hospitals` | List nearby hospitals with real-time bed capacity |
+| `POST` | `/api/triage/voice` | Voice-to-triage conversion from EMT field reports |
+| `POST` | `/api/triage/score` | Compute MEWS / NEWS2 scores for incoming patients |
 
 ---
 
-## Team
+## 📊 Patient Risk Scoring & Evaluation Metrics
 
-**CtrlAltElite** · M S Engineering College  
-Hackathon 2024
+MediCluster calculates standardized quality metrics for every clustering run:
+
+- **Silhouette Score ($-1$ to $+1$)**: Measures how tightly grouped patients are within their cluster relative to other clusters.
+- **Davies-Bouldin Index**: Lower values indicate better separation between risk tiers.
+- **Calinski-Harabasz Index**: Higher ratio of between-cluster variance to within-cluster variance reflects distinct patient groups.
+- **Risk Stratification Matrix**:
+  - 🟢 **Low Risk**: Normal physiological vitals within standard reference bounds.
+  - 🟡 **Moderate Risk**: Mildly elevated markers (pre-hypertensive, borderline tachycardia).
+  - 🟠 **High Risk**: Multiple abnormal vitals requiring close clinical monitoring.
+  - 🔴 **Critical Risk**: Acute physiological distress (hypoxia, hypertensive crisis, severe shock) requiring immediate intervention.
+
+---
+
+## 🔒 Security & HIPAA Design Principles
+
+- **Zero-Storage Demonstration Mode**: Demonstrations run in-memory using synthetic patient cohorts without storing PHI.
+- **On-Premises LLM Inference**: Fully compatible with local Ollama runtimes, ensuring patient data never leaves the hospital perimeter.
+- **Robust Input Sanitization**: Defensive boundary checks and type validation across all REST inputs.
+- **Graceful Error Recovery**: All ML components feature automatic fallbacks (rule-based heuristic baselines) if specialized neural network weights or hardware accelerators are unavailable.
+
+---
+
+## 🤝 Contributing
+
+Contributions, bug reports, and feature proposals are welcome!
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/clinical-feature`)
+3. Commit your changes (`git commit -m 'Add new clinical feature'`)
+4. Push to the branch (`git push origin feature/clinical-feature`)
+5. Open a Pull Request
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+
+<div align="center">
+  <sub>Built with ❤️ by the MediCluster Team for modern healthcare providers.</sub>
+</div>

@@ -73,7 +73,7 @@ app.use((err, _req, res, _next) => {
 const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27017/medicluster";
 
 mongoose
-  .connect(MONGO_URI)
+  .connect(MONGO_URI, { serverSelectionTimeoutMS: 2500 })
   .then(() => {
     console.log("✅  MongoDB connected");
     app.listen(PORT, () =>
