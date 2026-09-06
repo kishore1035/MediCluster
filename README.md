@@ -22,10 +22,6 @@
 [API Reference](#-api-reference) •
 [Project Structure](#-project-structure)
 
-<br/>
-
-![MediCluster Banner](medicluster/image.png)
-
 </div>
 
 ---
