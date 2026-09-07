@@ -44,19 +44,24 @@ router.post("/upload", upload.single("file"), async (req, res, next) => {
   try {
     if (!req.file) return res.status(400).json({ error: "No file uploaded" });
 
-    const csvText = req.file.buffer.toString("utf8");
+    const cleanCsvText = req.file.buffer.toString("utf8").replace(/^\uFEFF/, "");
 
-    // Auto-detect delimiter from first line (comma vs semicolon vs tab)
-    const firstLine = csvText.slice(0, csvText.indexOf("\n") || 1000);
+    // Robustly extract the first non-empty line
+    const lines = cleanCsvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
+    const firstLine = lines[0] || "";
     const counts = {
       ",": (firstLine.match(/,/g) || []).length,
       ";": (firstLine.match(/;/g) || []).length,
       "\t": (firstLine.match(/\t/g) || []).length,
+      "|": (firstLine.match(/\|/g) || []).length,
     };
-    const delimiter = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+    const delimiter =
+      Object.entries(counts).sort((a, b) => b[1] - a[1])[0][1] > 0
+        ? Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0]
+        : ",";
 
     // Parse CSV
-    const records = parse(csvText, {
+    const records = parse(cleanCsvText, {
       columns: true,
       skip_empty_lines: true,
       trim: true,

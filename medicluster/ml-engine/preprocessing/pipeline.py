@@ -30,6 +30,21 @@ def preprocess(df: pd.DataFrame, return_report: bool = False):
     """
 
     rows_before = len(df)
+    # ── 0. Auto-split single delimited column (e.g. semicolon-separated CSV) ──
+    if len(df.columns) == 1 and any(sep in str(df.columns[0]) for sep in (";", "\t", "|")):
+        raw_col = df.columns[0]
+        sep = ";" if ";" in str(raw_col) else ("\t" if "\t" in str(raw_col) else "|")
+        split_headers = [c.strip() for c in str(raw_col).split(sep)]
+        df = df[raw_col].astype(str).str.split(sep, expand=True)
+        df.columns = split_headers
+
+    # Attempt to coerce string representations of numbers to numeric
+    for c in df.columns:
+        if not pd.api.types.is_numeric_dtype(df[c]) and c.lower() != "patient_id":
+            coerced = pd.to_numeric(df[c], errors="coerce")
+            if not coerced.isna().all():
+                df[c] = coerced
+
     original_columns = list(df.columns)
 
     # ── 1. Separate patient_id / drop bare id columns ─────────────────────
